@@ -8,6 +8,9 @@ def releaseStorePassword = System.getenv('KEYSTORE_PASSWORD')
 def releaseKeyAlias = System.getenv('KEY_ALIAS')
 def releaseKeyPassword = System.getenv('KEY_PASSWORD')
 
+def hasReleaseKey = releaseStoreFile != null &&
+                    !releaseStoreFile.trim().isEmpty()
+
 android {
     namespace 'ir.neshaat90.app'
     compileSdk 35
@@ -21,18 +24,22 @@ android {
     }
 
     signingConfigs {
-        release {
-            storeFile file(releaseStoreFile)
-            storePassword releaseStorePassword
-            keyAlias releaseKeyAlias
-            keyPassword releaseKeyPassword
-            storeType 'PKCS12'
+        if (hasReleaseKey) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                storeType 'PKCS12'
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
         }
     }
